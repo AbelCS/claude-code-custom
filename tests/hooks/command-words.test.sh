@@ -67,13 +67,25 @@ for prefix in \
   '&>out' \
   '< in' \
   'A=1' \
-  'A=1 env B=2'; do
+  'A=1 env B=2' \
+  'rtk' \
+  'rtk bypass' \
+  'RTK_DISABLED=1 rtk' \
+  'rtk env A=1' \
+  '/usr/local/bin/rtk' \
+  'sudo rtk bypass'; do
   expect "$prefix gh pr merge 1" 'gh|pr|merge|1|'
   expect "$prefix npm run check" 'npm|run|check|'
 done
 
+# RTK's own commands aren't wrappers around anything a rule reads: they stay as they are.
+expect 'rtk gain' 'gain|'
+expect 'rtk init --show' 'init|--show|'
+
 # Nothing left to run.
 expect 'exec 2>&1'
+expect 'rtk'
+expect 'rtk bypass'
 expect 'env'
 expect 'sudo -v'
 expect 'timeout 5'
