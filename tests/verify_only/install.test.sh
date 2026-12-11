@@ -302,6 +302,7 @@ session "$fresh_project" "/dev-workflow:maintain"
 # the plugin.json default is filled in. Both are supported versions, and the skills read
 # either, so either passes, and nothing else does.
 if transcript_says "$unsaved"; then
+  # shellcheck disable=SC2016 # A literal placeholder.
   unsaved_seen='stays a ${user_config.*} placeholder'
   assert_exit 1 transcript_says "$with_default"
 elif transcript_says "$with_default"; then
