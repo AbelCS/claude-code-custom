@@ -310,6 +310,7 @@ Some things to know:
 - **Claude Code hooks apply only to Claude's own commands and edits.** Git hooks apply to anyone who commits there, once they're turned on.
 - **A hook that breaks blocks.** If a check can't run, for example because `jq` is missing or the project file is broken, the action is refused rather than let through. The message says what to fix, usually "run the setup skill".
 - **They catch mistakes. They aren't a security boundary.** They read a command's text, so a determined workaround can get past them. Judgment rules such as test-first and honest reporting stay as guidance in `AGENTS.md` and the skills.
+- **A wrapper doesn't hide a command.** The Bash guard reads through `env`, `sudo`, `command`, `exec`, `nohup`, `timeout`, `nice` and RTK's `rtk` and `rtk bypass`, so `rtk git commit --no-verify` is refused like `git commit --no-verify`. A script run with `sh -c`, or `rtk run -c`, isn't read.
 - **If a merge is blocked,** `land` stops and asks.
 
 ## Models
