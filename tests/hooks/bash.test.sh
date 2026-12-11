@@ -485,3 +485,13 @@ cp "$plugin/skills/setup/templates/githooks/dw-lib.sh" "$partial/skills/setup/te
 assert_decision none "$partial/scripts/hook-bash.sh" "$(bash_input 'ls')"
 rm "$partial/scripts/lib/command-words.awk"
 assert_decision deny "$partial/scripts/hook-bash.sh" "$(bash_input 'ls')"
+
+# --- RTK in front of a command: the command inside is what's checked
+
+rule deny 'rtk git commit --no-verify -m x' '--no-verify'
+rule deny 'rtk bypass git commit --no-verify -m x' '--no-verify'
+rule deny 'rtk npm run check && rtk gh pr merge 1 --squash --body ""' 'test'
+rule deny 'rtk bypass npx vitest; rtk bypass git merge main' 'test'
+rule deny 'rtk gh pr merge 5 --merge'
+rule none 'rtk git status'
+rule none 'rtk gain'

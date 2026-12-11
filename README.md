@@ -168,6 +168,7 @@ The first and third are commands inside Claude Code. The second runs in your ter
 
 ### Upgrade notes
 
+- 1.4.1: the Bash guard now checks a command run through RTK as it checks the command alone, so `rtk git commit --no-verify`, `rtk bypass ...` and the like are refused like their plain forms. RTK isn't required. Run the usual update steps above.
 - 1.4.0: security checks now grow with the version.
   - Always on: `pre-commit` refuses to commit a secret. It knows the usual kinds of key and token, private keys, `.env` files other than `.env.example`, `.env.sample` and `.env.template`, and key and certificate files. It names the file and the kind, never the value. It isn't a full scanner, so it misses a password with no known shape. A file that only looks like a secret, such as a test fixture, goes in `secretsAllowlist` in `.claude/dev-workflow.json`: a list of paths, with `*` matching across folders.
   - Before 1.0.0: the new `/dev-workflow:readiness` runs the review a project passes before its first stable version, and writes the result to `docs/readiness.md`. `land` won't raise the version from below 1.0.0, a 0.x or a 1.0.0 candidate, to 1.0.0 or above without that file's entry for the version. A project that adopts the plugin already past 1.0.0 isn't asked for one. With release-please, nothing in `land` stops it, so `/dev-workflow:enable-releases` checks for the entry before a release that reaches 1.0.0.

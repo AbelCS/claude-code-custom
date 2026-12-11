@@ -7,9 +7,10 @@
 #   Text inside a substitution may lose quote characters, which no rule depends on.
 # - Redirections are gone, wherever they are, except heredocs and here-strings, whose
 #   words start with <<, so a rule can tell that stdin holds text.
-# - Leading VAR=value words and the prefixes env, sudo, command, exec, nohup, timeout and
-#   nice are gone, with their options. `command -v` only asks about a command, so it
-#   stays as it is.
+# - Leading VAR=value words and the prefixes env, sudo, command, exec, nohup, timeout,
+#   nice, and rtk with its `bypass`, are gone, with their options. `command -v` only asks
+#   about a command, so it stays as it is. RTK's own commands, such as `rtk gain`, are
+#   left as the command, which no rule reads.
 # - sh or bash running a script comes down to the script. With -c or -s it stays, as what
 #   runs can't be read from here.
 # - git and gh lose a path to them and their own options before the subcommand, except
@@ -89,6 +90,11 @@ function after_prefixes(p,    name, script) {
     else if (name == "nohup") p++
     else if (name == "timeout") p = after_options(p + 1, TIMEOUT_VALUE) + 1
     else if (name == "nice") p = after_options(p + 1, NICE_VALUE)
+    else if (name == "rtk") {
+      # RTK runs the command after it, or after `bypass`, with its output condensed.
+      p = after_options(p + 1, "^$")
+      if (p <= n && words[p] == "bypass") p++
+    }
     else if (name == "sh" || name == "bash") {
       script = shell_script(p + 1)
       if (!script) break

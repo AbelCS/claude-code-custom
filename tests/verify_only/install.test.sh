@@ -298,9 +298,18 @@ transcript_says() {
 }
 rm -rf "$CLAUDE_CONFIG_DIR/projects"
 session "$fresh_project" "/dev-workflow:maintain"
-# Never saved: the placeholder stays as written, and the plugin.json default isn't used.
-assert_exit 0 transcript_says "$unsaved"
-assert_exit 1 transcript_says "$with_default"
+# Never saved: up to Claude Code 2.1.330 the placeholder stays as written; from 2.1.345
+# the plugin.json default is filled in. Both are supported versions, and the skills read
+# either, so either passes, and nothing else does.
+if transcript_says "$unsaved"; then
+  # shellcheck disable=SC2016 # A literal placeholder.
+  unsaved_seen='stays a ${user_config.*} placeholder'
+  assert_exit 1 transcript_says "$with_default"
+elif transcript_says "$with_default"; then
+  unsaved_seen="is filled in with its plugin.json default"
+else
+  _assert_fail "an unsaved setting reached the skill as neither its placeholder nor its default"
+fi
 # The plugin root, in the same text, is filled in.
 assert_exit 1 transcript_says "$root_unsaved"
 assert_exit 0 transcript_says "/plugins/cache/$marketplace/dev-workflow/$new_version/.claude-plugin/plugin.json"
@@ -311,4 +320,4 @@ printf '{"maintenance_interval_days": "14"}\n' |
 rm -rf "$CLAUDE_CONFIG_DIR/projects"
 session "$fresh_project" "/dev-workflow:maintain"
 assert_exit 0 transcript_says "$with_saved"
-echo "user_config in a skill: an unsaved option stays a \${user_config.*} placeholder, not its default; a saved one is filled in"
+echo "user_config in a skill: an unsaved option $unsaved_seen; a saved one is filled in"
