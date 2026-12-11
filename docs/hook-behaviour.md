@@ -84,7 +84,7 @@ In a hand run on the same version, `claude plugin update` run inside a project f
 
 ### `${user_config.*}` in a skill
 
-In a marketplace install, an option that was never saved stays a literal `${user_config.KEY}` in the skill's text. The `default` in `plugin.json` isn't used. Once saved with `claude plugin configure`, the value is filled in. `${CLAUDE_PLUGIN_ROOT}` in the same text is always filled in. The test reads this from the session transcript after `/dev-workflow:maintain`. So the skills' own fallback, reading the default from `plugin.json` when a placeholder shows, is what applies until someone saves the setting, as it was with `--plugin-dir`.
+In a marketplace install on Claude Code 2.1.330, an option that was never saved stayed a literal `${user_config.KEY}` in the skill's text, and the `default` in `plugin.json` wasn't used. On 2.1.345, seen on 2026-12-11, the default is filled in instead. The test accepts either, as both versions are supported. Once saved with `claude plugin configure`, the value is filled in. `${CLAUDE_PLUGIN_ROOT}` in the same text is always filled in. The test reads this from the session transcript after `/dev-workflow:maintain`. So the skills' own fallback, reading the default from `plugin.json` when a placeholder shows, is what applies until someone saves the setting, as it was with `--plugin-dir`.
 
 ## Limits
 
